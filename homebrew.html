@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homebrew · D&amp;D Hero Book</title>
+<script>try{if(localStorage.getItem("dnd-ua")==="1")document.documentElement.dataset.ua=""}catch(e){}</script>
+<style>
+:root{--parchment:#EEE5CE;--crimson:#58180D;--gold:#C9AD6A;--sage:#E0E5C1;--ink:#1E1E1E;--field:#F8F3E6;--muted:#574D3F;--page:#EEE5CE;--serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;color-scheme:light}
+/* Unearthed Arcana mode (turned on with the 🧪 button in the Hero Book) */
+html[data-ua]{--page:#C6ACE6;--crimson:#1A378C;--gold:#D4AF37;--parchment:#F6E39A;--sage:#F1D77A;--field:#FCEFB8;--muted:#4E3C05}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px;background:var(--crimson);color:var(--parchment);border-bottom:3px solid var(--gold)}
+header strong{font:bold 22px var(--serif);flex:1}
+header a{color:var(--parchment)}
+main{max-width:800px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:var(--serif);color:var(--crimson);line-height:1.2;margin:0 0 8px}
+h2{border-bottom:2px solid var(--crimson);padding-bottom:3px;margin-top:28px}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:8px;min-height:44px}
+input,select,textarea{display:block;width:100%;padding:8px 10px;background:var(--field);border:1px solid var(--crimson)}
+textarea{min-height:140px;resize:vertical}
+button{padding:8px 16px;background:var(--crimson);color:var(--parchment);border:2px solid var(--crimson);cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+header button{border-color:var(--gold)}
+button.plain{background:transparent;color:var(--crimson)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+form{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{color:var(--muted);font-size:15px}
+#status:not(:empty){background:var(--sage);border-left:5px solid var(--crimson);border-radius:8px;padding:10px 12px;margin:12px 0}
+article{background:var(--field);border:2px solid var(--gold);border-radius:10px;padding:12px 14px;margin:12px 0}
+article h3,article p{overflow-wrap:anywhere}
+article .body{white-space:pre-wrap;margin:8px 0}
+.tag{font-size:14px;background:var(--sage);border-radius:12px;padding:2px 10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+fieldset{border:2px solid var(--gold);border-radius:10px;padding:10px 12px;display:grid;gap:10px}
+legend{font:bold 18px var(--serif);color:var(--crimson);padding:0 6px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px}
+.checks label,label.inline{display:flex;align-items:center;gap:6px;min-height:36px}
+.checks input,label.inline input{width:auto;min-height:0;display:inline}
+.nums{background:var(--sage);border-radius:8px;padding:6px 10px;font-size:15px}
+@media(max-width:520px){.two,.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><strong>Homebrew</strong><a href="./">Back to character sheet</a><button type="button" id="login">Sign in with Google</button></header>
+<main>
+<h1>Share your homebrew</h1>
+<p>Made your own item, spell, feat or rule? Post it here. Ask your DM before using anything in a game.</p>
+<div id="status" role="status"></div>
+<p id="signedout">Sign in with Google to see posts and add your own.</p>
+<div id="signedin" hidden>
+<form id="form">
+<h2>New post</h2>
+<div class="two">
+<label>Type<select id="type"><option value="item">Item</option><option value="spell">Spell</option><option value="feat">Feat</option><option value="armor">Armor</option><option value="rule">Rule</option></select></label>
+<label>Your nickname<input id="author" required maxlength="40" autocomplete="off" placeholder="Not your real name"></label>
+</div>
+<label>Name<input id="name" required maxlength="80" autocomplete="off"></label>
+<label>What it does<textarea id="text" required maxlength="5000"></textarea></label>
+
+<fieldset id="spellbox" hidden>
+<legend>Spell checklist</legend>
+<span class="hint">Fill this in so the planner can use your spell and do the damage maths.</span>
+<div class="two">
+<label>Spell level<select id="s-level"><option value="0">Cantrip (level 0)</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
+<label>Casting time<select id="s-time"><option>Action</option><option>Bonus Action</option><option>Reaction</option><option>1 minute</option><option>10 minutes</option><option>1 hour</option></select></label>
+</div>
+<div><b>Which classes can learn it?</b><div class="checks" id="s-lists"></div></div>
+<label class="inline"><input type="checkbox" id="s-conc"> Needs Concentration</label>
+<label class="inline"><input type="checkbox" id="s-dmg"> It deals damage</label>
+<div id="s-dmgbox" hidden></div>
+<label class="inline"><input type="checkbox" id="s-eff"> It does something else that helps attacks</label>
+<div id="s-effbox" hidden>
+<div class="two"><label>What happens to the target<select id="se-cond"><option value="">Nothing</option><option value="outlined">Outlined: attacks against it have Advantage</option><option value="prone">Prone</option><option value="restrained">Restrained</option><option value="blinded">Blinded</option><option value="paralyzed">Paralyzed</option><option value="stunned">Stunned</option><option value="unconscious">Unconscious</option></select></label>
+<label>Saving throw to stop it<select id="se-save"><option value="">No save, it just happens</option><option value="str">STR</option><option value="dex">DEX</option><option value="con">CON</option><option value="int">INT</option><option value="wis">WIS</option><option value="cha">CHA</option></select></label></div>
+<label class="inline"><input type="checkbox" id="se-repeat"> It saves again at the end of each of its turns</label>
+<label class="inline"><input type="checkbox" id="se-bless"> You add 1d4 to your attack rolls (like Bless)</label>
+<label>Extra damage on your weapon hits (optional)<input id="se-wd" placeholder="like 1d4" maxlength="12" autocomplete="off"></label>
+<span class="hint">Prone, Restrained, Blinded, Paralyzed, Stunned and Unconscious all give Advantage on attacks against it (Prone: melee only). Paralyzed and Unconscious also make melee hits critical hits.</span>
+</div>
+</fieldset>
+
+<fieldset id="itembox" hidden>
+<legend>Item checklist</legend>
+<span class="hint">Fill this in so heroes can carry it in the planner. Leave a box at 0 if it doesn't do that.</span>
+<div class="two">
+<label>Rarity<select id="i-rarity"><option>common</option><option selected>uncommon</option><option>rare</option><option>very rare</option><option>legendary</option></select></label>
+<label class="inline"><input type="checkbox" id="i-attune"> Needs attunement</label>
+</div>
+<div class="two">
+<label>Bonus to Armor Class<select id="i-ac"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+<label>Bonus to all saving throws<select id="i-saves"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+<label>Bonus to spell attack rolls<select id="i-satk"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+<label>Bonus to spell save DC<select id="i-sdc"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+</div>
+<label class="inline"><input type="checkbox" id="i-dmg"> You can use it to deal damage (so it can go in a combo)</label>
+<div id="i-dmgbox" hidden>
+<label>Using it takes<select id="i-cost"><option value="action">Your action (Magic action)</option><option value="bonus">Your Bonus Action</option></select></label>
+</div>
+</fieldset>
+
+<fieldset id="armorbox" hidden>
+<legend>Armor checklist</legend>
+<span class="hint">Fill this in so heroes can wear it in the planner. Their Armor Class works itself out.</span>
+<div class="two">
+<label>Armor type<select id="a-cat"><option value="light">Light (AC + all of your DEX)</option><option value="medium" selected>Medium (AC + DEX, up to +2)</option><option value="heavy">Heavy (AC only, no DEX)</option></select></label>
+<label>Armor Class<select id="a-ac"><option>10</option><option>11</option><option>12</option><option selected>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option></select></label>
+<label>Strength needed (heavy armor)<select id="a-str"><option value="0">None</option><option>13</option><option>15</option><option>17</option></select></label>
+<label class="inline"><input type="checkbox" id="a-stealth"> Disadvantage on Stealth checks</label>
+</div>
+<span class="hint">Normal armor for comparison: Leather 11 (light), Breastplate 14 (medium), Plate 18 (heavy). To make it magic too, add it as normal armor, then pick +1, +2 or +3 in the planner.</span>
+</fieldset>
+
+<fieldset id="featbox" hidden>
+<legend>Feat checklist</legend>
+<div class="two">
+<label>Feat type<select id="f-cat"><option value="origin">Origin feat (level 1, from your background)</option><option value="general">General feat (level 4 or higher)</option></select></label>
+</div>
+<div><b>It gives +1 to one of these (pick none, one or more):</b><div class="checks" id="f-abil"></div></div>
+<span class="hint">Anything else the feat does goes in "What it does". The planner shows it but won't do maths for it.</span>
+</fieldset>
+<span class="hint"><span id="count">0</span> of 5000 characters. Everyone who signs in can read your post, so don't include private details.</span>
+<span class="hint">Spells, items, feats and armor you post show up in the planner for everyone who signs in on this website.</span>
+<div><button id="post">Post it</button></div>
+</form>
+<h2>Newest posts</h2>
+<div id="list"></div>
+<button type="button" class="plain" id="more" hidden>Show more</button>
+</div>
+</main>
+<script type="module">
+const V="https://www.gstatic.com/firebasejs/13.4.0/";
+const el=id=>document.getElementById(id), say=t=>{el("status").textContent=t};
+// The owner's email, scrambled (SHA-256) so it can't be read from this page. This only shows the delete buttons;
+// the Firestore rules are what really stop other people from deleting.
+const OWNER="c254dd5b1f3008de1cee46507aede43078fb33c41c707938245bc2c7aefdce71";
+const LABELS={item:"Item",spell:"Spell",feat:"Feat",armor:"Armor",rule:"Rule"}, PAGE=50;
+el("login").onclick=()=>say("Login is still loading or could not load. Check your connection.");
+el("form").onsubmit=e=>e.preventDefault();
+const [{initializeApp},A,F]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+const app=initializeApp({apiKey:"AIzaSyD-EvZKMF3I05TxgjptS3KoWNStDP7NcCA",authDomain:"character-sheet-for-dnd.firebaseapp.com",projectId:"character-sheet-for-dnd",storageBucket:"character-sheet-for-dnd.firebasestorage.app",messagingSenderId:"899853656578",appId:"1:899853656578:web:7a118847a6347a8ee53d1b"});
+const auth=A.getAuth(app), db=F.getFirestore(app), posts=F.collection(db,"homebrew");
+let user=null, owner=false, stop=null, max=PAGE;
+
+const problem=e=>{
+ console.error(e);
+ return e.code==="permission-denied"?"Firebase said no. Check that the homebrew rules are published in Firestore.":"Something went wrong. Try again. "+(e.code||e.message);
+};
+const isOwner=async u=>{
+ if(!u.email||!u.emailVerified) return false;
+ const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(u.email.toLowerCase()));
+ return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")===OWNER;
+};
+// Always textContent, never innerHTML, so a post can't run code on this page.
+const make=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
+
+function card(d){
+ const p=d.data({serverTimestamps:"estimate"}), box=document.createElement("article");
+ const when=p.created&&p.created.toDate?p.created.toDate().toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"";
+ const info=make("p","","hint");
+ info.append(make("span",LABELS[p.type]||"Other","tag")," by "+String(p.author||"Unknown")+(when?" · "+when:""));
+ box.append(make("h3",String(p.name||"")),info,make("p",String(p.text||""),"body"));
+ const nums=numbers(p.type,p.stats);if(nums)box.append(make("p",nums,"nums"));
+ if(owner){
+  const b=make("button","Delete","plain");b.type="button";b.setAttribute("aria-label","Delete "+p.name);
+  b.onclick=async()=>{
+   if(!confirm('Delete "'+p.name+'" for good?')) return;
+   b.disabled=true;
+   try{await F.deleteDoc(d.ref);say("Deleted.")}catch(e){b.disabled=false;say(problem(e))}
+  };
+  box.append(b);
+ }
+ return box;
+}
+function watch(){
+ if(stop) stop();
+ stop=F.onSnapshot(F.query(posts,F.orderBy("created","desc"),F.limit(max)),s=>{
+  el("list").replaceChildren(...(s.docs.length?s.docs.map(card):[make("p","No posts yet. Be the first!")]));
+  el("more").hidden=s.docs.length<max;
+ },e=>say(problem(e)));
+}
+el("more").onclick=()=>{max+=PAGE;watch()};
+
+A.onAuthStateChanged(auth,async u=>{
+ if(stop){stop();stop=null}
+ user=u;owner=false;max=PAGE;
+ el("list").replaceChildren();
+ el("login").textContent=u?"Sign out":"Sign in with Google";
+ el("signedin").hidden=!u;el("signedout").hidden=!!u;
+ if(!u) return;
+ const mine=await isOwner(u);
+ if(user!==u) return; // signed out while checking
+ owner=mine;watch();
+});
+el("login").onclick=async()=>{
+ say("");
+ try{
+  if(user) await A.signOut(auth);
+  else await A.signInWithPopup(auth,new A.GoogleAuthProvider());
+ }catch(e){
+  if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request") return;
+  say(e.code==="auth/unauthorized-domain"?"Add this web address to Authorized domains in Firebase.":e.code==="auth/operation-not-allowed"?"Turn on Google sign-in in Firebase Authentication.":"Sign-in failed: "+(location.protocol==="file:"?"it only works on the website, not in a file on your computer. ":"")+(e.code||e.message));
+ }
+};
+
+// ---- Checklists: the numbers the planner needs ----
+const CLASSES=["artificer","bard","cleric","druid","paladin","ranger","sorcerer","warlock","wizard"];
+const ABIL=["str","dex","con","int","wis","cha"];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const checks=(box,list,name)=>{for(const v of list){const l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.value=v;i.name=name;l.append(i," "+(name==="ab"?v.toUpperCase():cap(v)));el(box).append(l)}};
+checks("s-lists",CLASSES,"cls");checks("f-abil",ABIL,"ab");
+// The same damage questions for spells and items.
+function damageForm(box,p,item){
+ el(box).insertAdjacentHTML("beforeend",
+  '<div class="three"><label>How it hits<select id="'+p+'-roll"><option value="save">Saving throw</option><option value="attack">Attack roll</option><option value="auto">Always hits</option>'+(item?'':'<option value="smite">Adds to a weapon hit (Smite)</option>')+'</select></label>'+
+  '<label>Damage dice<input id="'+p+'-dice" placeholder="like 3d8" maxlength="20" autocomplete="off"></label>'+
+  '<label>Damage type<select id="'+p+'-type">'+["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"].map(x=>"<option>"+x+"</option>").join("")+'</select></label></div>'+
+  '<div class="two" id="'+p+'-atkbox"><label>Melee or ranged<select id="'+p+'-melee"><option value="ranged">Ranged spell attack</option><option value="melee">Melee spell attack</option></select></label>'+
+  '<label>How many attacks or rays<input id="'+p+'-count" type="number" min="1" max="10" value="1"></label>'+
+  (item?'':'<label>Extra rays for each slot level higher<input id="'+p+'-upcount" type="number" min="0" max="5" value="0"></label>')+
+  '<label>Special trick<select id="'+p+'-mastery"><option value="">None</option><option value="vex">Vex</option><option value="graze">Graze</option></select></label></div>'+
+  '<span class="hint" id="'+p+'-trickhint">Vex: after a hit, your next attack against it has Advantage. Graze: on a miss, it still deals your modifier as damage.</span>'+
+  (item?'':'<label id="'+p+'-smitebox">After a hit with<select id="'+p+'-after"><option value="weapon">Any weapon</option><option value="melee">A melee weapon</option><option value="ranged">A ranged weapon</option></select></label>'+
+   '<label class="inline" id="'+p+'-modbox"><input type="checkbox" id="'+p+'-mod"> Add your spellcasting modifier to the damage</label>')+
+  '<div class="two" id="'+p+'-savebox"><label>Saving throw<select id="'+p+'-save">'+ABIL.map(a=>'<option value="'+a+'">'+a.toUpperCase()+'</option>').join("")+'</select></label>'+
+  '<label class="inline"><input type="checkbox" id="'+p+'-half" checked> Half damage if they make the save</label></div>'+
+  (item?'<label class="inline"><input type="checkbox" id="'+p+'-own" checked> Uses the hero\'s own spell save DC and attack bonus</label><div class="two" id="'+p+'-fixbox" hidden><label>Its save DC<input id="'+p+'-dc" type="number" min="8" max="30" value="15"></label><label>Its attack bonus<input id="'+p+'-hit" type="number" min="0" max="20" value="7"></label></div>'
+   :'<label>Extra dice for each slot level higher (optional, not for cantrips: they get more dice at levels 5, 11 and 17 by themselves)<input id="'+p+'-up" placeholder="like 1d8" maxlength="12" autocomplete="off"></label>'));
+ const sync=()=>{const r=el(p+"-roll").value;el(p+"-savebox").hidden=r!=="save";el(p+"-atkbox").hidden=r!=="attack";el(p+"-trickhint").hidden=r!=="attack";
+  if(item)el(p+"-fixbox").hidden=el(p+"-own").checked;else{el(p+"-smitebox").hidden=r!=="smite";el(p+"-modbox").hidden=r==="smite"}};
+ el(p+"-roll").onchange=sync;if(item)el(p+"-own").onchange=sync;sync();
+}
+damageForm("s-dmgbox","sd",false);damageForm("i-dmgbox","id",true);
+const DICE=/^\d{1,2}d(4|6|8|10|12|20)(\s*\+\s*\d{1,2}d(4|6|8|10|12|20))*$/;
+const showBoxes=()=>{const t=el("type").value;el("spellbox").hidden=t!=="spell";el("itembox").hidden=t!=="item";el("featbox").hidden=t!=="feat";el("armorbox").hidden=t!=="armor";
+ el("s-dmgbox").hidden=!el("s-dmg").checked;el("s-effbox").hidden=!el("s-eff").checked;el("i-dmgbox").hidden=!el("i-dmg").checked};
+["type","s-dmg","i-dmg","s-eff"].forEach(k=>el(k).addEventListener("change",showBoxes));showBoxes();
+const ticked=name=>[...document.querySelectorAll('input[name="'+name+'"]:checked')].map(i=>i.value);
+function damageOf(p,item){
+ const dice=el(p+"-dice").value.trim().toLowerCase().replace(/\s+/g,"");
+ if(!DICE.test(dice)) throw "Write the damage dice like 2d6 or 1d8+1d6.";
+ const d={roll:el(p+"-roll").value,dice,type:el(p+"-type").value};
+ if(d.roll==="save"){d.save=el(p+"-save").value;d.half=el(p+"-half").checked}
+ const int=(k,lo,hi,dflt)=>{const n=Math.round(Number(el(k).value));return Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):dflt};
+ if(d.roll==="attack"){d.melee=el(p+"-melee").value==="melee";const c=int(p+"-count",1,10,1);if(c>1)d.count=c;
+  if(!item){const u=int(p+"-upcount",0,5,0);if(u)d.upCount=u}
+  const m=el(p+"-mastery").value;if(m)d.mastery=m}
+ if(d.roll==="smite")d.after=el(p+"-after").value;
+ else if(!item&&el(p+"-mod").checked)d.mod=true;
+ if(!item){const up=el(p+"-up").value.trim().toLowerCase().replace(/\s+/g,"");if(up){if(!DICE.test(up))throw "Write the extra dice like 1d8, or leave it empty.";d.up=up}}
+ else if(!el(p+"-own").checked){d.dc=Math.max(8,Math.min(30,Number(el(p+"-dc").value)||15));d.toHit=Math.max(0,Math.min(20,Number(el(p+"-hit").value)||0))}
+ return d;
+}
+/** The checklist answers, or null for rules. Throws a message if something is missing. */
+function statsOf(type){
+ if(type==="spell"){
+  const s={level:Number(el("s-level").value),time:el("s-time").value,lists:ticked("cls"),conc:el("s-conc").checked};
+  if(!s.lists.length) throw "Tick at least one class that can learn the spell.";
+  if(el("s-dmg").checked){s.dmg=damageOf("sd",false);if(s.level===0){delete s.dmg.up;delete s.dmg.upCount}}
+  if(el("s-eff").checked){
+   const e={},c=el("se-cond").value,wd=el("se-wd").value.trim().toLowerCase().replace(/\s+/g,"");
+   if(c){e.condition=c;const sv=el("se-save").value;if(sv)e.save=sv;if(el("se-repeat").checked)e.repeat=true}
+   if(el("se-bless").checked)e.bless=true;
+   if(wd){if(!DICE.test(wd))throw "Write the extra weapon damage like 1d4, or leave it empty.";e.weaponDice=wd}
+   if(!Object.keys(e).length)throw "Choose what else the spell does, or untick \"It does something else\".";
+   s.effect=e;
+  }
+  return s;
+ }
+ if(type==="item"){
+  const n=k=>Number(el(k).value);
+  const s={rarity:el("i-rarity").value,attune:el("i-attune").checked,ac:n("i-ac"),saves:n("i-saves"),spellAttack:n("i-satk"),spellDC:n("i-sdc")};
+  if(el("i-dmg").checked){s.use=damageOf("id",true);s.use.cost=el("i-cost").value}
+  return s;
+ }
+ if(type==="feat") return {category:el("f-cat").value,abilities:ticked("ab")};
+ if(type==="armor") return {category:el("a-cat").value,ac:Number(el("a-ac").value),strength:Number(el("a-str").value),stealth:el("a-stealth").checked};
+ return null;
+}
+/** One plain line about the numbers, for the post card. */
+function numbers(type,s){
+ if(!s||typeof s!=="object") return "";
+ const dmg=d=>d&&typeof d==="object"?String(d.dice)+" "+String(d.type)+(d.roll==="save"?" ("+String(d.save).toUpperCase()+" save"+(d.half?", half on a success":"")+")":d.roll==="attack"?" ("+(d.melee?"melee":"ranged")+" attack roll"+(d.count>1?", "+Number(d.count)+" attacks":"")+(d.mastery==="vex"?", Vex":d.mastery==="graze"?", Graze":"")+")":d.roll==="smite"?" (added to a weapon hit)":" (always hits)")+(d.mod?" + modifier":""):"";
+ if(type==="spell") return (s.level?"Level "+s.level:"Cantrip")+" · "+String(s.time)+" · "+(Array.isArray(s.lists)?s.lists.map(String).map(cap).join(", "):"")+(s.conc?" · Concentration":"")+(s.effect&&typeof s.effect==="object"?" · "+[s.effect.condition&&String(s.effect.condition)+(s.effect.save?" ("+String(s.effect.save).toUpperCase()+" save)":""),s.effect.bless&&"+1d4 to attacks",s.effect.weaponDice&&"+"+String(s.effect.weaponDice)+" on weapon hits"].filter(Boolean).join(", "):"")+(s.dmg?" · Damage: "+dmg(s.dmg)+(s.dmg.up?", +"+String(s.dmg.up)+" per higher slot":""):"");
+ if(type==="item"){const b=[s.ac&&"+"+s.ac+" AC",s.saves&&"+"+s.saves+" saves",s.spellAttack&&"+"+s.spellAttack+" spell attacks",s.spellDC&&"+"+s.spellDC+" spell DC"].filter(Boolean);
+  return cap(String(s.rarity))+(s.attune?" · needs attunement":"")+(b.length?" · "+b.join(", "):"")+(s.use?" · "+(s.use.cost==="bonus"?"Bonus Action":"Action")+": "+dmg(s.use):"")}
+ if(type==="armor") return cap(String(s.category))+" armor · AC "+Number(s.ac)+(s.category==="light"?" + DEX":s.category==="medium"?" + DEX (up to +2)":"")+(Number(s.strength)?" · needs STR "+Number(s.strength):"")+(s.stealth?" · Stealth Disadvantage":"");
+ if(type==="feat") return (s.category==="general"?"General feat":"Origin feat")+(Array.isArray(s.abilities)&&s.abilities.length?" · +1 to "+s.abilities.map(a=>String(a).toUpperCase()).join(" or "):"");
+ return "";
+}
+
+try{el("author").value=localStorage.getItem("homebrew-nickname")||""}catch(e){}
+el("text").oninput=()=>{el("count").textContent=el("text").value.length};
+el("form").onsubmit=async e=>{
+ e.preventDefault();
+ const [name,text,author]=["name","text","author"].map(k=>el(k).value.trim());
+ if(!user) return;
+ if(!name||!text||!author){say("Fill in your nickname, the name and what it does.");return}
+ const type=el("type").value;let stats;
+ try{stats=statsOf(type)}catch(m){say(String(m));return}
+ el("post").disabled=true;say("Posting...");
+ try{
+  await F.addDoc(posts,{type,name,text,ownerId:user.uid,author,created:F.serverTimestamp(),...(stats?{stats}:{})});
+  try{localStorage.setItem("homebrew-nickname",author)}catch(x){}
+  el("name").value="";el("text").value="";el("count").textContent="0";say(stats?"Posted! Open the planner (signed in) to use it.":"Posted!");
+ }catch(x){say(problem(x))}
+ el("post").disabled=false;
+};
+</script>
+</body>
+</html>
