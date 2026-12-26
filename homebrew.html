@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Homebrew · 5e Hero Book</title>
-<script>try{if(localStorage.getItem("dnd-ua")==="1")document.documentElement.dataset.ua=""}catch(e){}</script>
+<script>try{if(localStorage.getItem("dnd-ua")==="1")document.documentElement.dataset.ua="";var t=localStorage.getItem("dnd-theme");if(t==="red"||t==="blue")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{--parchment:#EEE5CE;--crimson:#58180D;--gold:#C9AD6A;--sage:#E0E5C1;--ink:#1E1E1E;--field:#F8F3E6;--muted:#574D3F;--page:#EEE5CE;--serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;color-scheme:light}
 /* Unearthed Arcana mode (turned on with the 🧪 button in the Hero Book) */
-html[data-ua]{--page:#C6ACE6;--crimson:#1A378C;--gold:#D4AF37;--parchment:#F6E39A;--sage:#F1D77A;--field:#FCEFB8;--muted:#4E3C05}
+html[data-ua]:not([data-theme="red"]),html[data-theme="blue"]{--page:#C6ACE6;--crimson:#1A378C;--gold:#D4AF37;--parchment:#F6E39A;--sage:#F1D77A;--field:#FCEFB8;--muted:#4E3C05}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
