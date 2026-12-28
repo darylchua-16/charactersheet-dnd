@@ -43,7 +43,17 @@ legend{font:bold 18px var(--serif);color:var(--crimson);padding:0 6px}
 .nums{background:var(--sage);border-radius:8px;padding:6px 10px;font-size:15px}
 @media(max-width:520px){.two,.three{grid-template-columns:1fr}}
 </style>
-</head>
+    <meta name="theme-color" content="#58180D" />
+    <script>
+      // 📲 Works offline: on the website (not the Desktop file), save the app on this device and let it be installed.
+      if (location.protocol === "https:" || location.hostname === "localhost") {
+        for (const [rel, href] of [["manifest", "manifest.webmanifest"], ["apple-touch-icon", "apple-touch-icon.png"], ["icon", "icon.svg"]]) {
+          const l = document.createElement("link"); l.rel = rel; l.href = href; document.head.appendChild(l);
+        }
+        if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      }
+    </script>
+  </head>
 <body>
 <header><strong>Homebrew</strong><a href="./">Back to character sheet</a><button type="button" id="login">Sign in with Google</button></header>
 <main>
